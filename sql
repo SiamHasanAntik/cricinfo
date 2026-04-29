@@ -176,3 +176,103 @@ CREATE TABLE IF NOT EXISTS news (
     tag VARCHAR(50) DEFAULT 'Featured',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE match_scorecard ADD COLUMN IF NOT EXISTS bowling_maidens INT DEFAULT 0;
+
+ALTER TABLE match_scorecard ADD COLUMN player_role ENUM('batsman', 'bowler') DEFAULT 'batsman';
+
+SELECT player_name, match_id, COUNT(id) as total_entries 
+FROM match_scorecard 
+WHERE match_id = 3 
+GROUP BY player_name 
+HAVING total_entries > 1;
+
+DELETE FROM match_scorecard 
+WHERE player_role = 'batsman' 
+AND runs = 0 
+AND balls = 0 
+AND is_out = 0;
+
+DELETE FROM match_scorecard 
+WHERE player_role = 'bowler' 
+AND bowling_overs = 0 
+AND bowling_runs = 0;
+
+ALTER TABLE match_scorecard 
+ADD COLUMN bowling_maidens int(11) DEFAULT 0 AFTER bowling_overs;
+
+-- যারা ০ রান করেছে এবং আউট হয়নি (ভুল এন্ট্রি) তাদের মুছুন
+DELETE FROM match_scorecard 
+WHERE player_role = 'batsman' AND runs = 0 AND balls = 0 AND is_out = 0;
+
+-- যারা এক ওভারও বল করেনি তাদের বোলিং লিস্ট থেকে মুছুন
+DELETE FROM match_scorecard 
+WHERE player_role = 'bowler' AND bowling_overs = '0.0' AND bowling_runs = 0;
+
+SELECT player_name, team_id, player_role FROM match_scorecard WHERE player_name = 'BABAR';
+
+-- ১. চেক করো বাবর কোন টিমের আন্ডারে আছে
+SELECT id, player_name, team_id, player_role FROM match_scorecard WHERE player_name = 'BABAR';
+
+-- ২. যদি দেখ বাবরকে ভুল করে বাংলাদেশ টিমে (ID: 1) দেওয়া হয়েছে, তবে তাকে পাকিস্তানে (ID: 2) পাঠাও
+UPDATE match_scorecard SET team_id = 2 WHERE player_name = 'BABAR' AND match_id = 3;
+
+-- ৩. ফালতু বা জঙ্ক ডাটা (যাদের রান বা বল ০) মুছে ফেলো যাতে ডুপ্লিকেট না দেখায়
+DELETE FROM match_scorecard WHERE runs = 0 AND balls = 0 AND bowling_overs = '0.0' AND wickets = 0;
+
+-- ১. live_matches টেবিলে match_type কলাম যোগ করা (যদি আগে না থাকে)
+-- এটি দিয়ে আপনি 'live' বা 'upcoming' ভ্যালু সেট করবেন
+ALTER TABLE `live_matches` 
+ADD COLUMN `match_type` ENUM('live', 'upcoming') DEFAULT 'live' AFTER `match_title`;
+
+-- ২. আগের ইনডেক্স করা ডাটাগুলোকে ডিফল্টভাবে 'live' হিসেবে আপডেট করা
+UPDATE `live_matches` SET `match_type` = 'live' WHERE `match_type` IS NULL;
+
+-- ৩. একটি স্যাম্পল ইনসার্ট কুয়েরি (ভবিষ্যতে ব্যবহারের জন্য)
+-- INSERT INTO live_matches (match_title, match_type, venue, team1_id, team2_id) 
+-- VALUES ('IPL 2026', 'upcoming', 'Dhaka', 1, 2);
+
+-- ১. match_type কলামটি আপডেট করা যাতে এটি 'end' ভ্যালু গ্রহণ করতে পারে
+ALTER TABLE `live_matches` 
+MODIFY COLUMN `match_type` ENUM('live', 'upcoming', 'end') DEFAULT 'upcoming';
+
+-- ২. আগের ইনডেক্স করা ডাটা যদি ফাঁকা থাকে তবে সেগুলোকে 'live' করে দেওয়া (সেফটির জন্য)
+UPDATE `live_matches` SET `match_type` = 'live' WHERE `match_type` = '' OR `match_type` IS NULL;
+
+ALTER TABLE site_settings ADD edition_text VARCHAR(255) DEFAULT 'Edition BD';
+
+ALTER TABLE site_settings ADD edition_text VARCHAR(255) DEFAULT 'Edition BD' AFTER header_color;
+
+CREATE TABLE IF NOT EXISTS header_options (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    link VARCHAR(255) NOT NULL,
+    sort_order INT DEFAULT 0
+);
+
+
+
+
+-- ১. চেক করো বাবর কোন টিমের আন্ডারে আছে
+SELECT id, player_name, team_id, player_role FROM match_scorecard WHERE player_name = 'BABAR';
+
+-- ২. যদি দেখ বাবরকে ভুল করে বাংলাদেশ টিমে (ID: 1) দেওয়া হয়েছে, তবে তাকে পাকিস্তানে (ID: 2) পাঠাও
+UPDATE match_scorecard SET team_id = 2 WHERE player_name = 'BABAR' AND match_id = 3;
+
+-- ৩. ফালতু বা জঙ্ক ডাটা (যাদের রান বা বল ০) মুছে ফেলো যাতে ডুপ্লিকেট না দেখায়
+DELETE FROM match_scorecard WHERE runs = 0 AND balls = 0 AND bowling_overs = '0.0' AND wickets = 0;
+
+CREATE TABLE IF NOT EXISTS pages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    page_title VARCHAR(255) NOT NULL,
+    page_slug VARCHAR(255) NOT NULL,
+    page_content LONGTEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS footer_links (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category VARCHAR(50) NOT NULL, -- Key Series, Quick Links, etc.
+    title VARCHAR(255) NOT NULL,
+    link VARCHAR(255) NOT NULL,
+    sort_order INT DEFAULT 0
+);

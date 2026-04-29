@@ -10,7 +10,7 @@ if(!isset($_GET['id'])) {
 $match_id = (int)$_GET['id'];
 
 /**
- * আপনার index.php এর মত করেই এখানে LEFT JOIN এবং team_logo কলাম ব্যবহার করা হয়েছে।
+ * ম্যাচ এবং টিমের লোগো ডাটা রিট্রিভ করা
  */
 $match_query = "SELECT m.*, 
                 t1.team_full_name as t1_full, t1.team_short_name as t1_short, t1.team_logo as t1_logo,
@@ -28,21 +28,17 @@ if(!$match) {
     exit();
 }
 
-/**
- * আপনার index.php এর লজিক অনুযায়ী লোগো পাথ চেক করার ফাংশন
- */
 function get_team_logo($logo_name, $short_name) {
     $path = "uploads/" . $logo_name;
     if (!empty($logo_name) && file_exists($path)) {
         return $path;
     }
-    // ফাইল না থাকলে প্লেসহোল্ডার
     return "https://via.placeholder.com/48?text=" . ($short_name ?? 'Team');
 }
 
 function calc_rr($score_str, $overs) {
     $parts = explode('/', $score_str);
-    $runs = (float)$parts[0];
+    $runs = (float)($parts[0] ?? 0);
     $overs = (float)$overs;
     return ($overs > 0) ? number_format($runs / $overs, 2) : '0.00';
 }
@@ -55,13 +51,11 @@ function calc_rr($score_str, $overs) {
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div class="flex justify-between items-center bg-[#2b2c2d] p-4 rounded-2xl border border-gray-700">
+            <div class="flex justify-between items-center bg-[#2b2c2d] p-4 rounded-2xl border border-gray-700 shadow-inner">
                 <div class="flex items-center space-x-4">
-                    <img src="<?= get_team_logo($match['t1_logo'], $match['t1_short']) ?>" 
-                         class="w-12 h-12 object-contain bg-white rounded-full p-1 shadow-md border border-gray-600">
+                    <img src="<?= get_team_logo($match['t1_logo'], $match['t1_short']) ?>" class="w-12 h-12 object-contain bg-white rounded-full p-1 border border-gray-600">
                     <div>
-                        <h2 class="text-xl font-black italic uppercase"><?= htmlspecialchars($match['t1_short']) ?></h2>
-                        <p class="text-[10px] text-gray-400 font-bold italic">INNINGS 1</p>
+                        <h2 class="text-xl font-black italic uppercase tracking-tighter"><?= htmlspecialchars($match['t1_short']) ?></h2>
                     </div>
                 </div>
                 <div class="text-right">
@@ -70,13 +64,11 @@ function calc_rr($score_str, $overs) {
                 </div>
             </div>
 
-            <div class="flex justify-between items-center bg-[#2b2c2d] p-4 rounded-2xl border border-gray-700">
+            <div class="flex justify-between items-center bg-[#2b2c2d] p-4 rounded-2xl border border-gray-700 shadow-inner">
                 <div class="flex items-center space-x-4">
-                    <img src="<?= get_team_logo($match['t2_logo'], $match['t2_short']) ?>" 
-                         class="w-12 h-12 object-contain bg-white rounded-full p-1 shadow-md border border-gray-600">
+                    <img src="<?= get_team_logo($match['t2_logo'], $match['t2_short']) ?>" class="w-12 h-12 object-contain bg-white rounded-full p-1 border border-gray-600">
                     <div>
-                        <h2 class="text-xl font-black italic uppercase"><?= htmlspecialchars($match['t2_short']) ?></h2>
-                        <p class="text-[10px] text-gray-400 font-bold italic">INNINGS 2</p>
+                        <h2 class="text-xl font-black italic uppercase tracking-tighter"><?= htmlspecialchars($match['t2_short']) ?></h2>
                     </div>
                 </div>
                 <div class="text-right">
@@ -87,16 +79,16 @@ function calc_rr($score_str, $overs) {
         </div>
 
         <div class="mt-4 text-center">
-            <span class="bg-blue-600/20 text-blue-400 px-4 py-1.5 rounded-full text-xs font-black italic tracking-wide border border-blue-500/30">
+            <span class="bg-blue-600/20 text-blue-400 px-4 py-1.5 rounded-full text-xs font-black italic border border-blue-500/30">
                 <?= htmlspecialchars($match['match_status']) ?>
             </span>
         </div>
     </div>
 
     <div class="flex bg-white border-x border-b border-gray-200 px-6 py-1 space-x-6 mb-8 shadow-sm">
-        <button class="py-3 border-b-4 border-blue-600 text-blue-600 font-black text-[11px] uppercase tracking-tighter">Full Scorecard</button>
-        <button class="py-3 text-gray-400 font-bold text-[11px] uppercase tracking-tighter">Commentary</button>
-        <button class="py-3 text-gray-400 font-bold text-[11px] uppercase tracking-tighter">Match Info</button>
+        <button class="py-3 border-b-4 border-blue-600 text-blue-600 font-black text-[11px] uppercase">Full Scorecard</button>
+        <button class="py-3 text-gray-400 font-bold text-[11px] uppercase">Commentary</button>
+        <button class="py-3 text-gray-400 font-bold text-[11px] uppercase">Match Info</button>
     </div>
 
     <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden mb-10">
@@ -105,6 +97,7 @@ function calc_rr($score_str, $overs) {
             <span class="text-[10px] font-bold text-gray-500 italic"><?= htmlspecialchars($match['team1_score']) ?> (<?= $match['team1_overs'] ?> Ov)</span>
         </div>
         <?php render_batting_table($conn, $match_id, $match['team1_id']); ?>
+        
         <div class="bg-gray-50 px-6 py-2 border-t border-b border-gray-100">
             <h4 class="text-[10px] font-black text-gray-400 uppercase italic">Bowling: <?= htmlspecialchars($match['t2_short']) ?></h4>
         </div>
@@ -117,6 +110,7 @@ function calc_rr($score_str, $overs) {
             <span class="text-[10px] font-bold text-gray-500 italic"><?= htmlspecialchars($match['team2_score']) ?> (<?= $match['team2_overs'] ?> Ov)</span>
         </div>
         <?php render_batting_table($conn, $match_id, $match['team2_id']); ?>
+        
         <div class="bg-gray-50 px-6 py-2 border-t border-b border-gray-100">
             <h4 class="text-[10px] font-black text-gray-400 uppercase italic">Bowling: <?= htmlspecialchars($match['t1_short']) ?></h4>
         </div>
@@ -125,44 +119,88 @@ function calc_rr($score_str, $overs) {
 </main>
 
 <?php
-// Function for batting table (Same as before)
+/**
+ * ব্যাটিং টেবিল রেন্ডারার
+ */
 function render_batting_table($conn, $match_id, $team_id) {
-    $query = "SELECT * FROM match_scorecard WHERE match_id = $match_id AND team_id = $team_id";
+    // শুধুমাত্র ঐ টিমের ব্যাটসম্যানদের কুয়েরি করা
+    $query = "SELECT * FROM match_scorecard 
+              WHERE match_id = $match_id 
+              AND team_id = $team_id 
+              AND player_role = 'batsman'";
+              
     $result = mysqli_query($conn, $query);
-    echo '<table class="w-full text-left border-collapse">';
-    echo '<thead><tr class="text-[10px] font-black text-gray-400 uppercase border-b border-gray-100"><th class="px-6 py-4 w-1/2">Batting</th><th class="px-4 py-4 text-center">R</th><th class="px-4 py-4 text-center">B</th><th class="px-4 py-4 text-center">4s</th><th class="px-4 py-4 text-center">6s</th><th class="px-4 py-4 text-center">SR</th></tr></thead>';
-    echo '<tbody class="divide-y divide-gray-50">';
-    while($p = mysqli_fetch_assoc($result)) {
-        $sr = ($p['balls'] > 0) ? number_format(($p['runs'] / $p['balls']) * 100, 2) : '0.00';
-        echo "<tr class='hover:bg-blue-50/30 transition border-b border-gray-50'>
-                <td class='px-6 py-3'><div class='text-sm font-black text-blue-700'>{$p['player_name']}</div><div class='text-[10px] text-gray-400 font-bold italic'>".($p['is_out'] ? $p['out_type'] : 'not out')."</div></td>
-                <td class='px-4 py-3 text-center font-black text-sm'>{$p['runs']}</td>
-                <td class='px-4 py-3 text-center font-bold text-gray-500 text-sm'>{$p['balls']}</td>
-                <td class='px-4 py-3 text-center font-bold text-gray-500 text-sm'>{$p['fours']}</td>
-                <td class='px-4 py-3 text-center font-bold text-gray-500 text-sm'>{$p['sixes']}</td>
-                <td class='px-4 py-3 text-center font-bold text-gray-400 text-[11px]'>$sr</td>
-              </tr>";
+    
+    echo '<table class="w-full text-left border-collapse">
+            <thead><tr class="text-[10px] font-black text-gray-400 uppercase border-b border-gray-100">
+                <th class="px-6 py-4 w-1/2">Batting</th>
+                <th class="px-4 py-4 text-center">R</th>
+                <th class="px-4 py-4 text-center">B</th>
+                <th class="px-4 py-4 text-center">4s</th>
+                <th class="px-4 py-4 text-center">6s</th>
+                <th class="px-4 py-4 text-center">SR</th>
+            </tr></thead><tbody class="divide-y divide-gray-50">';
+    
+    if(mysqli_num_rows($result) > 0) {
+        while($p = mysqli_fetch_assoc($result)) {
+            $sr = ($p['balls'] > 0) ? number_format(($p['runs'] / $p['balls']) * 100, 2) : '0.00';
+            echo "<tr class='hover:bg-blue-50/30 transition'>
+                    <td class='px-6 py-3'>
+                        <div class='text-sm font-black text-blue-700'>".htmlspecialchars($p['player_name'])."</div>
+                        <div class='text-[10px] text-gray-400 font-bold italic'>".($p['is_out'] ? htmlspecialchars($p['out_type']) : 'not out')."</div>
+                    </td>
+                    <td class='px-4 py-3 text-center font-black text-sm'>{$p['runs']}</td>
+                    <td class='px-4 py-3 text-center font-bold text-gray-500 text-sm'>{$p['balls']}</td>
+                    <td class='px-4 py-3 text-center font-bold text-gray-500 text-sm'>{$p['fours']}</td>
+                    <td class='px-4 py-3 text-center font-bold text-gray-500 text-sm'>{$p['sixes']}</td>
+                    <td class='px-4 py-3 text-center font-bold text-gray-400 text-[11px]'>$sr</td>
+                  </tr>";
+        }
+    } else {
+        echo "<tr><td colspan='6' class='px-6 py-6 text-center text-gray-400 text-xs italic font-bold'>No batting records available</td></tr>";
     }
     echo '</tbody></table>';
 }
 
-// Function for bowling table (Same as before)
+/**
+ * বোলিং টেবিল রেন্ডারার
+ */
 function render_bowling_table($conn, $match_id, $team_id) {
-    $query = "SELECT * FROM match_scorecard WHERE match_id = $match_id AND team_id = $team_id AND bowling_overs > 0";
+    // শুধুমাত্র ঐ টিমের বোলারদের কুয়েরি করা (যাতে পাকিস্তান ব্যাটিং করলে বাংলাদেশের বোলার আসে)
+    $query = "SELECT * FROM match_scorecard 
+              WHERE match_id = $match_id 
+              AND team_id = $team_id 
+              AND player_role = 'bowler'";
+              
     $result = mysqli_query($conn, $query);
-    echo '<table class="w-full text-left border-collapse bg-gray-50/20">';
-    echo '<thead><tr class="text-[9px] font-black text-gray-400 uppercase border-b border-gray-100"><th class="px-6 py-3 w-1/2">Bowling</th><th class="px-4 py-3 text-center">O</th><th class="px-4 py-3 text-center">M</th><th class="px-4 py-3 text-center">R</th><th class="px-4 py-3 text-center">W</th><th class="px-4 py-3 text-center">ECON</th></tr></thead>';
-    echo '<tbody class="divide-y divide-gray-50">';
-    while($b = mysqli_fetch_assoc($result)) {
-        $econ = ($b['bowling_overs'] > 0) ? number_format($b['bowling_runs'] / (float)$b['bowling_overs'], 2) : '0.00';
-        echo "<tr class='hover:bg-red-50/30 transition'>
-                <td class='px-6 py-3 text-sm font-black text-slate-800 uppercase italic'>{$b['player_name']}</td>
-                <td class='px-4 py-3 text-center font-bold text-xs'>{$b['bowling_overs']}</td>
-                <td class='px-4 py-3 text-center font-bold text-xs'>0</td>
-                <td class='px-4 py-3 text-center font-bold text-xs'>{$b['bowling_runs']}</td>
-                <td class='px-4 py-3 text-center font-black text-red-500 text-sm'>{$b['wickets']}</td>
-                <td class='px-4 py-3 text-center font-bold text-gray-400 text-[10px]'>$econ</td>
-              </tr>";
+    
+    echo '<table class="w-full text-left border-collapse bg-gray-50/20">
+            <thead><tr class="text-[9px] font-black text-gray-400 uppercase border-b border-gray-100">
+                <th class="px-6 py-3 w-1/2">Bowling</th>
+                <th class="px-4 py-3 text-center">O</th>
+                <th class="px-4 py-3 text-center">M</th>
+                <th class="px-4 py-3 text-center">R</th>
+                <th class="px-4 py-3 text-center">W</th>
+                <th class="px-4 py-3 text-center">ECON</th>
+            </tr></thead><tbody class="divide-y divide-gray-50">';
+    
+    if(mysqli_num_rows($result) > 0) {
+        while($b = mysqli_fetch_assoc($result)) {
+            $overs = (float)$b['bowling_overs'];
+            $runs = (int)$b['bowling_runs'];
+            $econ = ($overs > 0) ? number_format($runs / $overs, 2) : '0.00';
+            
+            echo "<tr class='hover:bg-red-50/30 transition'>
+                    <td class='px-6 py-3 text-sm font-black text-slate-800 uppercase italic'>".htmlspecialchars($b['player_name'])."</td>
+                    <td class='px-4 py-3 text-center font-bold text-xs'>{$b['bowling_overs']}</td>
+                    <td class='px-4 py-3 text-center font-bold text-xs'>".($b['bowling_maidens'] ?? 0)."</td>
+                    <td class='px-4 py-3 text-center font-bold text-xs'>{$runs}</td>
+                    <td class='px-4 py-3 text-center font-black text-red-500 text-sm'>{$b['wickets']}</td>
+                    <td class='px-4 py-3 text-center font-bold text-gray-400 text-[10px]'>$econ</td>
+                  </tr>";
+        }
+    } else {
+        echo "<tr><td colspan='6' class='px-6 py-6 text-center text-gray-400 text-xs italic font-bold'>No bowling records available</td></tr>";
     }
     echo '</tbody></table>';
 }

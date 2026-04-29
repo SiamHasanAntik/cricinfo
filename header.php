@@ -15,8 +15,10 @@ $settings = ($settings_query) ? mysqli_fetch_assoc($settings_query) : null;
 $site_name = $settings['site_name'] ?? 'ESPNcricinfo';
 $header_bg = $settings['header_color'] ?? '#03a9f4';
 $site_logo = $settings['site_logo'] ?? '';
+$edition_text = $settings['edition_text'] ?? 'Edition BD'; // Admin থেকে কন্ট্রোল করার জন্য নতুন ফিল্ড
 
-// Fetch Menu Options (Live Scores, IPL 2026, etc. will come from here)
+// Fetch Menu Options (Live Scores, IPL 2026, Series, Teams, News, Stats)
+// নিশ্চিত করুন আপনার ডাটাবেজে 'header_options' টেবিলে এই ডাটাগুলো আছে
 $nav_query = mysqli_query($conn, "SELECT * FROM header_options ORDER BY sort_order ASC");
 ?>
 
@@ -30,16 +32,27 @@ $nav_query = mysqli_query($conn, "SELECT * FROM header_options ORDER BY sort_ord
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <script>
+        // Tailwind dark mode configuration
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        /* Smooth transition for hover effects */
         .nav-link { transition: all 0.2s ease-in-out; }
+
+        /* Dark Mode Colors Customization */
+        .dark body { background-color: #111827; color: white; }
+        .dark header { background-color: #1f2937 !important; border-bottom: 1px solid #374151; }
+        .dark .mobile-nav { background-color: #111827 !important; }
     </style>
 </head>
-<body class="bg-gray-100">
+<body class="bg-gray-100 transition-colors duration-300">
 
-<header style="background-color: <?php echo $header_bg; ?>;" class="text-white sticky top-0 z-50 shadow-lg">
+<header style="background-color: <?php echo $header_bg; ?>;" class="text-white sticky top-0 z-50 shadow-lg transition-colors">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex items-center justify-between h-14">
             
@@ -68,14 +81,22 @@ $nav_query = mysqli_query($conn, "SELECT * FROM header_options ORDER BY sort_ord
 
             <div class="flex items-center space-x-5 text-sm">
                 <div class="hidden md:flex items-center border-l border-white/20 pl-4 cursor-pointer hover:opacity-80">
-                    <span class="font-bold mr-1">Edition BD</span>
+                    <span class="font-bold mr-1"><?php echo $edition_text; ?></span>
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </div>
 
                 <div class="flex items-center space-x-4 md:space-x-6">
-                    <button class="hover:bg-white/10 p-1.5 rounded-full"><i class="fa-regular fa-moon text-lg"></i></button>
-                    <button class="hover:bg-white/10 p-1.5 rounded-full"><i class="fa-regular fa-bell text-lg"></i></button>
-                    <button class="hover:bg-white/10 p-1.5 rounded-full"><i class="fa-solid fa-magnifying-glass text-lg"></i></button>
+                    <button id="darkModeToggle" class="hover:bg-white/10 p-1.5 rounded-full transition-all">
+                        <i id="modeIcon" class="fa-regular fa-moon text-lg"></i>
+                    </button>
+
+                    <button onclick="alert('Notifications enabled!')" class="hover:bg-white/10 p-1.5 rounded-full transition-all">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                    </button>
+
+                    <button class="hover:bg-white/10 p-1.5 rounded-full transition-all">
+                        <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                    </button>
                 </div>
             </div>
 
@@ -83,7 +104,7 @@ $nav_query = mysqli_query($conn, "SELECT * FROM header_options ORDER BY sort_ord
     </div>
 </header>
 
-<div style="background-color: <?php echo $header_bg; ?>;" class="lg:hidden text-white overflow-x-auto no-scrollbar border-t border-white/10 brightness-95">
+<div style="background-color: <?php echo $header_bg; ?>;" class="mobile-nav lg:hidden text-white overflow-x-auto no-scrollbar border-t border-white/10 brightness-95 transition-colors">
     <div class="flex whitespace-nowrap px-4 py-2 space-x-6 text-xs font-bold uppercase">
         <?php 
         if ($nav_query && mysqli_num_rows($nav_query) > 0):
@@ -98,3 +119,33 @@ $nav_query = mysqli_query($conn, "SELECT * FROM header_options ORDER BY sort_ord
 </div>
 
 <div class="mt-2">
+    </div>
+
+<script>
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const modeIcon = document.getElementById('modeIcon');
+    const htmlElement = document.documentElement;
+
+    // Check Local Storage for saved theme preference
+    if (localStorage.getItem('theme') === 'dark') {
+        htmlElement.classList.add('dark');
+        modeIcon.classList.replace('fa-moon', 'fa-sun');
+    }
+
+    darkModeToggle.addEventListener('click', () => {
+        if (htmlElement.classList.contains('dark')) {
+            // Switch to Light Mode
+            htmlElement.classList.remove('dark');
+            modeIcon.classList.replace('fa-sun', 'fa-moon');
+            localStorage.setItem('theme', 'light');
+        } else {
+            // Switch to Dark Mode
+            htmlElement.classList.add('dark');
+            modeIcon.classList.replace('fa-moon', 'fa-sun');
+            localStorage.setItem('theme', 'dark');
+        }
+    });
+</script>
+
+</body>
+</html>

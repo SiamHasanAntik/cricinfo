@@ -34,7 +34,7 @@
             Manage matches
         </a>
 
-                <a href="manage_fixtures.php" class="flex items-center p-3 rounded-xl transition group <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
+                <a href="admin_fixture.php" class="flex items-center p-3 rounded-xl transition group <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
             <i class="fa fa-users w-8 text-lg <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'text-white' : 'group-hover:text-blue-400'; ?>"></i> 
             manage_fixtures
         </a>
@@ -48,6 +48,15 @@
                 <a href="add_news.php" class="flex items-center p-3 rounded-xl transition group <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
             <i class="fa fa-users w-8 text-lg <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'text-white' : 'group-hover:text-blue-400'; ?>"></i> 
             Add news
+        </a>
+
+                      <a href="add_page.php" class="flex items-center p-3 rounded-xl transition group <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
+            <i class="fa fa-users w-8 text-lg <?php echo basename($_SERVER['PHP_SELF']) == 'manage_teams.php' ? 'text-white' : 'group-hover:text-blue-400'; ?>"></i> 
+            Add New Page
+        </a>
+                <a href="manage_pages.php" class="flex items-center p-3 rounded-xl transition group <?php echo (basename($_SERVER['PHP_SELF']) == 'manage_tournaments.php' || basename($_SERVER['PHP_SELF']) == 'manage_fixtures.php') ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
+            <i class="fa fa-trophy w-8 text-lg <?php echo (basename($_SERVER['PHP_SELF']) == 'manage_tournaments.php' || basename($_SERVER['PHP_SELF']) == 'manage_fixtures.php') ? 'text-yellow-400' : 'group-hover:text-yellow-400'; ?>"></i> 
+            manage_pages
         </a>
 
         <a href="manage_tournaments.php" class="flex items-center p-3 rounded-xl transition group <?php echo (basename($_SERVER['PHP_SELF']) == 'manage_tournaments.php' || basename($_SERVER['PHP_SELF']) == 'manage_fixtures.php') ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
